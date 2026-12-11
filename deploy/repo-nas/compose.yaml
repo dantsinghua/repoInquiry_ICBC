@@ -1,0 +1,31 @@
+services:
+  review:
+    image: ${REPO_IMAGE:?Set REPO_IMAGE to the accepted image}
+    container_name: icbc-repo
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 192
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=768m
+    volumes:
+      - ./data:/data
+      - ./secrets/admin.json:/run/secrets/admin.json:ro
+      - ./seed/initial.xls:/reference/initial.xls:ro
+    networks:
+      private:
+        ipv4_address: 172.29.168.2
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+networks:
+  private:
+    name: icbc-repo-private
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.29.168.0/28

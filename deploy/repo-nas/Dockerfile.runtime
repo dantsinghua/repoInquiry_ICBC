@@ -1,0 +1,15 @@
+ARG MODEL_IMAGE=icbc-deposit:repair-20261120-enddate01
+FROM ${MODEL_IMAGE} AS dependencies
+USER root
+RUN --mount=type=bind,source=debs,target=/packages,readonly dpkg -i /packages/*.deb && dpkg --audit
+FROM ubuntu:24.04@sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8
+COPY --from=dependencies /usr /usr
+COPY --from=dependencies /etc /etc
+COPY --from=dependencies /var/lib /var/lib
+COPY --from=dependencies /var/cache/fontconfig /var/cache/fontconfig
+COPY --from=dependencies /opt/ocr /opt/ocr
+COPY --from=dependencies /opt/venv /opt/venv
+COPY --chmod=0555 vendor /opt/repo/vendor
+ENV PATH=/opt/venv/bin:$PATH PYTHONPATH=/opt/repo/vendor PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/tmp OMP_NUM_THREADS=2
+RUN sed -i 's/include-system-site-packages = false/include-system-site-packages = true/' /opt/venv/pyvenv.cfg && python -c "import PIL,xlrd,xlwt,xlutils,olefile,openpyxl,pypdf,uno"
+USER 1000:1000

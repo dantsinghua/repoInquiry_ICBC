@@ -1,0 +1,27 @@
+# Local development only. Uses independent files and a loopback-only host port.
+services:
+  review:
+    image: ${REPO_DEV_IMAGE:?Set REPO_DEV_IMAGE to the tested local image}
+    container_name: icbc-repo-dev
+    labels:
+      icbc.environment: local-development
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 192
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=768m
+    ports:
+      - "127.0.0.1:18768:18768"
+    volumes:
+      - ${REPO_DEV_STATE:?Set REPO_DEV_STATE}/data:/data
+      - ${REPO_DEV_STATE:?Set REPO_DEV_STATE}/secrets/admin.json:/run/secrets/admin.json:ro
+      - ${REPO_DEV_STATE:?Set REPO_DEV_STATE}/seed/initial.xls:/reference/initial.xls:ro
+    command: ["/opt/venv/bin/python","-B","-m","icbc_review.repo_nas_server","--host","0.0.0.0","--port","18768","--data-dir","/data","--auth-file","/run/secrets/admin.json","--template","/reference/initial.xls","--public-url","http://127.0.0.1:18768/repo"]
+    logging:
+      driver: json-file
+      options: {max-size: "8m", max-file: "2"}

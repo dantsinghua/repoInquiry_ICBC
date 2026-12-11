@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+/data/
+/secrets/
+/seed/
+*.sqlite3
+node_modules/

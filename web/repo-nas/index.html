@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逆回购交易对手入库管理</title><link rel="stylesheet" href="/repo/style.css"><script src="/repo/app.js" defer></script></head>
+<body class="workspace">
+<header class="top"><div class="top-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">工</span><strong>工银理财</strong><span class="brand-divider"></span><span class="brand-context">交易对手管理</span></div><div class="top-actions"><span id="session-user"></span><button id="repo-logout" class="quiet">退出登录</button></div></div></header>
+<main class="work"><section class="heading"><div><h1>逆回购交易对手入库管理</h1><p id="repo-overview" aria-live="polite"></p></div><div class="actions"><a class="button" id="repo-export" href="/repo/api/ledger.xls" download>下载入库清单</a><button class="primary" id="repo-upload">上传尽调文件</button><input type="file" id="repo-files" multiple hidden accept=".xls,.xlsx,.doc,.docx,.png,.jpg,.pdf"></div></section>
+<p id="repo-notice" class="notice" role="status" hidden></p>
+<section class="panel" aria-label="复核工作区"><div class="toolbar"><nav class="segmented" aria-label="结果视图"><button id="view-products" aria-pressed="true">产品复核</button><button id="view-documents" aria-pressed="false">文件记录</button></nav>
+<div class="search"><input type="search" aria-label="搜索产品全称或文件名" placeholder="搜索产品全称或文件名" id="repo-query"><select aria-label="状态" id="repo-filter"></select><button id="repo-refresh">刷新</button></div></div>
+<div id="batch-bar" class="selection-bar" hidden><strong id="batch-count" aria-live="polite"></strong><div class="actions"><button id="batch-clear" class="quiet">取消选择</button><button class="primary" id="batch-open">批量复核</button></div></div>
+<div class="table-scroll" id="repo-results"></div><div class="table-scroll" id="repo-documents" hidden></div></section></main>
+
+<dialog id="repo-review" aria-labelledby="review-title">
+<header class="dialog-head"><div><h2 id="review-title">逆回购交易对手入库管理</h2><p id="review-file"></p></div><button id="review-close" type="button">关闭</button></header>
+<p id="review-notice" role="status" class="notice" hidden></p>
+<div class="mobile-switch segmented" aria-label="复核显示内容"><button type="button" id="show-editor" aria-pressed="true">产品信息</button><button id="show-original" type="button" aria-pressed="false">查看原件</button></div>
+<div class="columns" id="review-content" data-pane="editor"><section class="viewer" aria-label="原件预览"><div class="viewer-tools"><h3>原件预览</h3><a id="repo-download" class="link" download>下载原件</a><span class="grow"></span><button id="prev-page" aria-label="上一页">上一页</button><span id="page-number"></span><button id="next-page" aria-label="下一页">下一页</button></div><div class="paper"><img id="page-image" alt="原件页面预览" hidden><p id="page-info"></p></div></section>
+<section class="editor" aria-label="产品信息"><div id="file-note" class="file-note"></div><label id="product-select-label">选择产品<select id="product-select"></select></label><form id="product-form"><div id="repo-fields"></div></form><button type="button" id="repo-add" hidden>补录产品</button></section></div>
+<footer class="review-footer"><label id="operator-wrap" for="repo-operator">经办人<input id="repo-operator" form="product-form" maxlength="100" autocomplete="off" placeholder="复核通过时必填"></label>
+<span id="unsaved" class="draft" hidden>有未保存修改</span><button type="button" id="review-reload" class="link" hidden>核对最新记录</button><span class="grow"></span><div class="footer-actions">
+<button type="button" id="batch-select-file">本文件批量复核</button><button type="button" id="return-batch" hidden>返回批量复核</button><button type="button" id="repo-save">暂存修改</button><button type="button" id="repo-reject" class="quiet">驳回</button><button type="submit" form="product-form" id="repo-approve" class="primary">复核通过并入库</button></div></footer>
+</dialog>
+
+<dialog id="batch-dialog" aria-labelledby="batch-title"><header class="dialog-head"><div><h2 id="batch-title">批量复核</h2><p id="batch-summary"></p></div><button id="batch-close" type="button">关闭</button></header>
+<div class="batch-body"><label class="batch-operator">本次经办人<input id="batch-operator" maxlength="100" autocomplete="off" placeholder="输入经办人姓名"></label>
+<p id="batch-notice" class="notice" role="status" hidden></p><div id="batch-items"></div></div>
+<footer class="dialog-foot"><button id="batch-preview" type="button">预检所选产品</button><button id="batch-commit" type="button" class="primary" disabled>确认通过并入库</button></footer></dialog>
+
+<dialog id="overwrite-dialog" aria-labelledby="overwrite-title"><header class="dialog-head"><div><h2 id="overwrite-title">是否覆盖？</h2><p id="overwrite-caption"></p></div></header>
+<div class="decision-body"><div id="overwrite-candidates"></div><div id="overwrite-diff"></div></div>
+<footer class="dialog-foot"><button id="overwrite-no" type="button" autofocus>否，继续填写</button><button id="overwrite-yes" type="button" class="primary" disabled>是，覆盖此行</button></footer></dialog>
+</body></html>
